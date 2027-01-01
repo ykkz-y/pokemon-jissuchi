@@ -22,11 +22,12 @@
       </label>
       <datalist id="names"></datalist>
     </section>
-    <p id="name-error" class="error" hidden>この名前のポケモンは見つかりません。候補から選んでください。</p>
+    <p id="name-error" class="error" role="status"></p>
 
     <section>
       <div class="scroll">
-        <table>
+        <table class="stable stats">
+          <colgroup><col class="c-name"><col class="c-base"><col class="c-iv"><col class="c-ev"><col></colgroup>
           <thead>
             <tr><th></th><th>種族値</th><th>個体値</th><th>努力値</th><th>実数値</th></tr>
           </thead>
@@ -36,8 +37,8 @@
               <th>合計</th>
               <td id="base-total">-</td>
               <td id="iv-total">-</td>
-              <td id="ev-total">-</td>
-              <td id="ev-rest">-</td>
+              <td><span id="ev-total">-</span> <span id="ev-rest">-</span></td>
+              <td></td>
             </tr>
           </tfoot>
         </table>
@@ -47,7 +48,8 @@
     <section>
       <h2>ランク補正</h2>
       <div class="scroll">
-        <table>
+        <table class="stable ranks">
+          <colgroup><col class="c-name"><col><col><col><col><col></colgroup>
           <thead><tr id="rank-head"></tr></thead>
           <tbody id="rank-rows"></tbody>
         </table>
@@ -55,7 +57,7 @@
     </section>
 
     <footer>
-      <p><span id="status"></span> <button id="reload" type="button">再取得</button></p>
+      <p><button id="reload" type="button">再取得</button><span id="status"></span></p>
       <p>データは <a href="https://pokeapi.co/" rel="noopener">PokeAPI</a> から取得しています。非公式のツールで、任天堂・クリーチャーズ・ゲームフリーク・株式会社ポケモンとは関係ありません。</p>
     </footer>
   </main>

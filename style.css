@@ -1,3 +1,50 @@
+/* 中身が変わっても位置と幅が動かないようにする指定。ツールの CSS の先頭に貼って使う。 */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* 縦スクロールバーが出たり消えたりしても、左右にずれない */
+html { scrollbar-gutter: stable; }
+
+/* 数字の幅をそろえる(1 と 8 で幅が変わらない) */
+body { font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font: inherit; font-variant-numeric: tabular-nums; }
+
+/* ---- 表 ----
+   列幅は中身ではなく <colgroup> で決める。
+     <table class="stable">
+       <colgroup><col style="width:12em"><col style="width:9ch"></colgroup>
+   幅の目安: 日本語は 1 文字 1em、数字は 1 桁 1ch。どちらも余白の分を 1.5em ほど足す。
+   表の幅は列の幅の合計になる(width: 0 でも列の分は確保される)。画面の幅いっぱいに
+   広げたいときは width: 100% にして、幅を指定しない列を 1 つ残す。 */
+table.stable { table-layout: fixed; width: 0; border-collapse: collapse; }
+table.stable th, table.stable td {
+  padding: 4px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;   /* 名前などが収まらないときは … にする。全文は title に入れる */
+  text-align: left;
+}
+/* 数値は右寄せ。省略すると読み違えるので、最大の桁数が入る幅を列に与える */
+table.stable .num { text-align: right; text-overflow: clip; }
+
+/* 並べ替えの矢印は、出していないときも場所を取っておく */
+th[aria-sort] > button::after, th > button.sort::after {
+  content: "▼"; display: inline-block; width: 1.2em; font-size: .75em; visibility: hidden;
+}
+th[aria-sort="descending"] > button::after { visibility: visible; }
+th[aria-sort="ascending"] > button::after { content: "▲"; visibility: visible; }
+
+/* 横に入りきらない表は、ページではなく表の枠の中でスクロールする */
+.scroll { overflow-x: auto; }
+
+/* ---- 表の外 ----
+   変わる数値や状態の文字には、最大の長さ分の幅を先に取る: <span class="slot" style="--w:10ch"> */
+.slot { display: inline-block; min-width: var(--w, 8ch); }
+.slot.num { text-align: right; }
+/* 通知は本文を押し下げず、上に重ねる */
+.toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: 90vw; z-index: 50; }
+
+/* ---- このツール ---- */
 :root {
   color-scheme: light dark;
   --line: #8884;
@@ -13,8 +60,6 @@
     --down: #79b8ff;
   }
 }
-
-* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -47,40 +92,71 @@ input, select, button {
 .inputs input, .inputs select { font-size: 1rem; width: 100%; }
 .wide { grid-column: 1 / -1; }
 
-.scroll { overflow-x: auto; }
+table.stable { width: 100%; }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-th, td {
+table.stable th, table.stable td {
   border: 1px solid var(--line);
   padding: 0.25rem 0.4rem;
   text-align: right;
-  white-space: nowrap;
 }
 
-thead th { background: var(--head); text-align: center; }
-tbody th, tfoot th { background: var(--head); text-align: left; }
-td input { width: 4.5rem; text-align: right; }
+table.stable thead th { background: var(--head); text-align: center; }
+table.stable tbody th, table.stable tfoot th { background: var(--head); text-align: left; }
+td input { width: 100%; max-width: 4.5rem; text-align: right; }
+
+/* 列幅。指定しない列(実数値、ランクの各能力)が残りの幅を受け持つ */
+.stats .c-name { width: 5em; }
+.stats .c-base { width: 4em; }
+.stats .c-iv { width: 6em; }
+.stats .c-ev { width: 12em; }
+.ranks .c-name { width: 4.5em; }
 
 .ev { display: flex; justify-content: center; gap: 0.25rem; }
-.ev button { min-width: 2.2rem; cursor: pointer; }
+.ev input { width: 4.5rem; min-width: 0; }
+.ev button { flex: none; width: 2.6rem; padding-inline: 0; cursor: pointer; }
 
+/* 性格補正は色と記号で示す。記号の場所は常に空けておく */
 .actual { font-weight: bold; font-size: 1.1rem; }
+.actual::after { content: ""; display: inline-block; width: 1.1em; font-size: 0.7em; }
+.actual.up::after { content: "▲"; }
+.actual.down::after { content: "▼"; }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .zero td { background: var(--accent); font-weight: bold; }
 .over, .error { color: var(--up); font-weight: bold; }
+#ev-rest { font-size: 0.8rem; }
+#name { text-overflow: ellipsis; }
+
+/* 注意文が出ても下がずれないように、1 行分を空けておく */
+#name-error { min-height: 1.5em; margin: 0 0 0.25rem; font-size: 0.85rem; }
 
 footer { font-size: 0.8rem; margin-top: 1.5rem; }
+#reload { margin-right: 0.5rem; }
+
+/* 幅があるときは入力欄を 1 段にして、表の場所を広く取る */
+@media (min-width: 34rem) {
+  .inputs { grid-template-columns: 1fr 5rem 15rem; }
+  .wide { grid-column: auto; }
+}
+
+@media (max-height: 30rem) {
+  h1 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+  .inputs { margin-bottom: 0.25rem; }
+}
 
 @media (max-width: 26rem) {
   main { padding: 0.5rem; }
-  th, td { padding: 0.2rem; font-size: 0.9rem; }
-  td input { width: 3rem; }
+  table.stable th, table.stable td { padding: 0.2rem; font-size: 0.9rem; }
+  table.stable .actual { font-size: 1rem; }
+  .stats .c-name { width: 3.3rem; }
+  .stats .c-base { width: 3.2rem; }
+  .stats .c-iv { width: 3.4rem; }
+  .stats .c-ev { width: 7.4rem; }
+  .ranks .c-name { width: 3.6rem; }
+  /* 増減の矢印があると数字が隠れるので、狭い画面では出さない */
+  td input { appearance: textfield; padding-inline: 0.15rem; }
+  td input::-webkit-inner-spin-button { appearance: none; }
   .ev { gap: 0.15rem; }
-  .ev button { min-width: 1.8rem; padding: 0.3rem 0.1rem; }
+  .ev input { width: 2.8rem; }
+  .ev button { width: 1.8rem; font-size: 0.85rem; }
 }

@@ -162,7 +162,9 @@
     const found = findPokemon($("name").value);
     current = found;
     if (found) state.name = found.name;
-    $("name-error").hidden = Boolean(found) || !$("name").value;
+    $("name").title = $("name").value; // 入りきらない長い名前を確かめられるように
+    $("name-error").textContent =
+      found || !$("name").value ? "" : "見つかりません。候補から選んでください。";
     update();
   }
 
