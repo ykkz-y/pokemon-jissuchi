@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ポケモン実数値ツール</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>ポケモン実数値ツール</h1>
+
+    <section class="inputs">
+      <label class="wide">名前
+        <input id="name" list="names" autocomplete="off" placeholder="例: カイリュー">
+      </label>
+      <label>レベル
+        <input id="level" type="number" inputmode="numeric" min="1" max="100">
+      </label>
+      <label>性格
+        <select id="nature"></select>
+      </label>
+      <datalist id="names"></datalist>
+    </section>
+    <p id="name-error" class="error" hidden>この名前のポケモンは見つかりません。候補から選んでください。</p>
+
+    <section>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th></th><th>種族値</th><th>個体値</th><th>努力値</th><th>実数値</th></tr>
+          </thead>
+          <tbody id="stat-rows"></tbody>
+          <tfoot>
+            <tr>
+              <th>合計</th>
+              <td id="base-total">-</td>
+              <td id="iv-total">-</td>
+              <td id="ev-total">-</td>
+              <td id="ev-rest">-</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>ランク補正</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr id="rank-head"></tr></thead>
+          <tbody id="rank-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p><span id="status"></span> <button id="reload" type="button">再取得</button></p>
+      <p>データは <a href="https://pokeapi.co/" rel="noopener">PokeAPI</a> から取得しています。非公式のツールで、任天堂・クリーチャーズ・ゲームフリーク・株式会社ポケモンとは関係ありません。</p>
+    </footer>
+  </main>
+  <script src="calc.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
