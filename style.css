@@ -66,6 +66,9 @@ thead th { background: var(--head); text-align: center; }
 tbody th, tfoot th { background: var(--head); text-align: left; }
 td input { width: 4.5rem; text-align: right; }
 
+.ev { display: flex; justify-content: center; gap: 0.25rem; }
+.ev button { min-width: 2.2rem; cursor: pointer; }
+
 .actual { font-weight: bold; font-size: 1.1rem; }
 .up { color: var(--up); }
 .down { color: var(--down); }
@@ -77,5 +80,7 @@ footer { font-size: 0.8rem; margin-top: 1.5rem; }
 @media (max-width: 26rem) {
   main { padding: 0.5rem; }
   th, td { padding: 0.2rem; font-size: 0.9rem; }
-  td input { width: 3.6rem; }
+  td input { width: 3rem; }
+  .ev { gap: 0.15rem; }
+  .ev button { min-width: 1.8rem; padding: 0.3rem 0.1rem; }
 }

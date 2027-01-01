@@ -81,6 +81,19 @@
     return input;
   }
 
+  // 努力値を一度で 0 か最大にするボタン
+  function evButton(index, value, input) {
+    const button = cell("button", String(value));
+    button.type = "button";
+    button.setAttribute("aria-label", `${STAT_NAMES[index]}の努力値を${value}にする`);
+    button.addEventListener("click", () => {
+      state.ev[index] = value;
+      input.value = value;
+      update();
+    });
+    return button;
+  }
+
   function buildTables() {
     const body = $("stat-rows");
     STAT_NAMES.forEach((label, i) => {
@@ -90,7 +103,10 @@
       const iv = cell("td");
       iv.append(numberInput("iv", i, 31, 1));
       const ev = cell("td");
-      ev.append(numberInput("ev", i, EV_MAX_EACH, 4));
+      const evInput = numberInput("ev", i, EV_MAX_EACH, 4);
+      const evBox = cell("div", undefined, "ev");
+      evBox.append(evButton(i, 0, evInput), evInput, evButton(i, EV_MAX_EACH, evInput));
+      ev.append(evBox);
       row.append(iv, ev, Object.assign(cell("td", "-", "actual"), { id: `actual-${i}` }));
       body.append(row);
     });
